@@ -32,7 +32,7 @@ using Printf
 function main(;n_init_particles=2000,
               maxp=80_000_000,
               ntarget=30000,
-              ntarget_slow=30000,
+              ntarget_ph=30000,
               init_energy=7e6 * co.eV,
               dt=2.5e-11,
               efield = 4.3e5,
@@ -61,7 +61,7 @@ function main(;n_init_particles=2000,
     cross = parse_bolsigplus(Lxcat_file)
     close(Lxcat_file)
     # Build collision tables
-    lowcolls = collision_table_from_lxcat(cross, SlowElectron, Fdt, 1.2*Zero_cut; safety=safety)
+    lowcolls = collision_table_from_lxcat(cross, SlowElectron, Fdt, 1.2*Zero_cut, composition; safety=safety)
     ecolls = build_electron_collision_table(composition, Fdt; safety)    
     pcolls = build_positron_collision_table(composition, Kthresh, Fdt; safety)
     γcolls = build_photon_collision_table(composition, Kthresh)
@@ -139,7 +139,7 @@ function main(;n_init_particles=2000,
                                          :slow_electron => slow_electrons]
     mkpath(outdir)
     @info "Writing output to $(abspath(outdir))"
-    params = (; init_energy, efield = efield_value, dt, tstep, nloops, ntarget, ntarget_slow,
+    params = (; init_energy, efield = efield_value, dt, tstep, nloops, ntarget, ntarget_ph,
               safety, Kthresh, Zero_cut, seed, maxp, composition = Dict(composition))
 
     t = 0.0
@@ -163,7 +163,7 @@ function main(;n_init_particles=2000,
             n = nactives(electrons)
             n > ntarget && roulette!(ntarget / n, electrons)
             n_sph = nactives(photons)
-            n_sph > ntarget_slow && roulette!(ntarget_slow / n_sph, photons)
+            n_sph > ntarget_ph && roulette!(ntarget_ph / n_sph, photons)
         end
     end
     

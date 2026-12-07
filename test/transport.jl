@@ -340,6 +340,8 @@ end
     n2, o2 = AIR["N2"], AIR["O2"]
     cut = 1000co.eV
     dt = 25e-12
+    composition =Dict("N2" => co.nair * 0.79,
+                                 "O2" => co.nair * 0.21)
     Fdt = co.elementary_charge * 3e5 * dt
     ecolls = collision_table_from_processes(
         [(2n2, RelativisticCoulomb(7)), (2o2, RelativisticCoulomb(8)),
@@ -355,7 +357,7 @@ end
         [(2n2, PhotoElectric(7)), (2o2, PhotoElectric(8)), (2n2, Compton(7)), (2o2, Compton(8)),
          (2n2, BetheHeitler(7)), (2o2, BetheHeitler(8))], Photon, 0.0; safety=1.15)
     cross = open(io -> parse_bolsigplus(io), joinpath(DATA, "Cross_section_N2_O2.txt"))
-    lcolls = collision_table_from_lxcat(cross, SlowElectron, Fdt; safety=1.15)
+    lcolls = collision_table_from_lxcat(cross, SlowElectron, Fdt, cut, composition; safety=1.15)
 
     Random.seed!(2024)
     es = [state(ElectronState, Electron, (1e5 + 5e6rand()) * co.eV; direction=P.randsphere()) for _ in 1:20]

@@ -126,8 +126,9 @@ function Excitation_Rate(dir; Emax=1.2e3*co.eV, z1 = 0.0, z2 = 1e9, forward = fa
                    :threshold => 18.75,
                    :data      => [[E, σ * 1e-22] for (E, σ) in B_Emission])
     push!(cross, cross_B)
-
-    colls = collision_table_from_lxcat(cross, SlowElectron, 0.0, Emax)
+    composition = Dict("N2" => co.nair * 0.79,
+                                 "O2" => co.nair * 0.21)
+    colls = collision_table_from_lxcat(cross, SlowElectron, 0.0, Emax, composition)
     
     #radiating = ["N2*(C3Πu)", "N2*(B3Πg)", "N2*(W3Δu)", "N2*(B'3Σu-)", "N2+(B2Σu+)"]
     radiating = ["N2*(C3Πu)", "N2+(B2Σu+)"]

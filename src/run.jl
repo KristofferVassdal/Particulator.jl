@@ -1,4 +1,4 @@
-function run!(mpopl, pusher, tfinal, dt, callback; t0 = 0.0, output_dt=tfinal / 20, verbosity=1)
+function run!(mpopl, pusher, tfinal, dt, callback; t0 = 0.0, output_dt=tfinal / 20, verbosity=1, window_thresh=500_000)
     t = t0
     nxt = t
     isave = 0
@@ -6,7 +6,7 @@ function run!(mpopl, pusher, tfinal, dt, callback; t0 = 0.0, output_dt=tfinal / 
     while t < tfinal
         advance!(mpopl, pusher, t + dt, callback)
         if has_slow(mpopl)
-            roulette_window!(get(mpopl, SlowElectron), 2co.eV, 500_000)
+            roulette_window!(get(mpopl, SlowElectron), 2co.eV, window_thresh)
             ElectronStateToSlowElectronState!(mpopl)
             SlowElectronStateToElectronState!(mpopl)
         end

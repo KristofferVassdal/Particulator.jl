@@ -68,7 +68,7 @@ function loglog_interp(E, σ)
     end
 end
 
-function collision_table_from_lxcat(cross::Vector{Dict}, particle, Fdt, Emaximum; safety=1.1)
+function collision_table_from_lxcat(cross::Vector{Dict}, particle, Fdt, Emaximum, composition; safety=1.1)
     proc = Vector(undef, length(cross))
     E = Vector(undef, length(cross))
     σ = Vector(undef, length(cross))
@@ -96,9 +96,9 @@ function collision_table_from_lxcat(cross::Vector{Dict}, particle, Fdt, Emaximum
     rates = zeros(length(proc), length(grid))
     for j in 1:length(proc)
         if proc[j][1] == "N2"
-            n_target = co.nair * 0.79
+            n_target = composition["N2"]
         elseif proc[j][1] == "O2"
-            n_target = co.nair * 0.21
+            n_target = composition["O2"]
         else
             n_target = co.nair
         end

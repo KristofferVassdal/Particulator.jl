@@ -14,7 +14,7 @@ export LogLinRange, MultiPopulation, RelativisticCoulomb, totalcs, CollisionTabl
     ParticleCountCallback, PopulationTargetCallback, collision_table_from_processes,
     HomogeneousField, DoubleLayerField, StepField, ConfinedDoubleLayerField, run!, roulette!,
     ElectromagneticField, ContinuumLoss, ChebContinuumLoss, RK2Pusher, RestrictedPusher, NullPusher,
-    NullForcing, CombinedForcing, FieldForcing,
+    NullForcing, CombinedForcing, 
     RestrictedForcing, load_lxcat, parse_bolsigplus, has_slow, presample, rate
 
 
