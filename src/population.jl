@@ -1,9 +1,9 @@
-# Managing of a populations of homogeneous particles.
+"""Managing of a populations of homogeneous particles."""
 
-# Population of a given particle type
-# A note about iup: this is introduced in order to advance particles created during a timestep.
-# When we start the advancing, it has to be 1; then after going to all particles it's set to the
-# index of the last particle that we have already advanced.
+""" Population of a given particle type
+ A note about iup: this is introduced in order to advance particles created during a timestep.
+ When we start the advancing, it has to be 1; then after going to all particles it's set to the
+ index of the last particle that we have already advanced."""
 struct Population{PS <: ParticleState, T, C, K, I}
     "Number of particles"
     n::Atomic{Int}
@@ -24,7 +24,7 @@ struct Population{PS <: ParticleState, T, C, K, I}
 end
 
 
-# Ensure that something is not a LazyRow
+ "Ensure that something is not a LazyRow"
 instantiate(ps::ParticleState) = ps
 instantiate(ps::LazyRow{P}) where P <: ParticleState = getfield(ps, 1)[getfield(ps, 2)]
 

@@ -28,7 +28,25 @@ using Dates
 using Printf
 
 
+"""
+Main function of swarm module. Should only need to change parameters given to the main function, unless the goal is more specific. 
 
+
+n_init_particles Default=2000 ; Number of seed electrons 
+init_energy Default=7e6 * co.eV ; Kinetic energy of the seed electrons 
+efield Default= 4.3e5 ; Field magnitude (V/m) applied along -z, so electrons accelerate toward +z
+z1, z2 Default = 0.0, 1e9 ; Field region z_1 < z < z_2 (m)
+dt Default= 2.5e-11 ; Timestep (s) 
+tstep, nloops  Default= 1e-7, 13 ; Duration of one loop (s) and number of loops 
+ntarget Default= 30000 ; Electron count kept by roulette between loops 
+ntarget_ph Default= 30000 ; Roulette target applied to photons between loops
+Kthresh Default= 1e5 * co.eV ; Energy cut for photons and positrons, and T_cut of the positron continuous loss
+Zero_cut Default= 1000 * co.eV ; Energy cut of the relativistic electrons and handover energy to slow electrons 
+safety Default= 1.15 ; Safety factor of the null-collision rate bounds 
+maxp Default= 80_000_000 ; Maximum number of particles per population 
+zwall Default= nothing ; If set, records particles that cross the plane z = `zwall` (`WallCallback`) 
+seed, save_every, outdir, composition ; Random seed, snapshot interval, output folder, gas densities |
+"""
 function main(;n_init_particles=2000,
               maxp=80_000_000,
               ntarget=30000,
@@ -60,13 +78,14 @@ function main(;n_init_particles=2000,
     Lxcat_file = open(Lxcat_path, "r")
     cross = parse_bolsigplus(Lxcat_file)
     close(Lxcat_file)
-    # Build collision tables
+
+    "Build collision tables"
     lowcolls = collision_table_from_lxcat(cross, SlowElectron, Fdt, 1.2*Zero_cut, composition; safety=safety)
     ecolls = build_electron_collision_table(composition, Fdt; safety)    
     pcolls = build_positron_collision_table(composition, Kthresh, Fdt; safety)
     γcolls = build_photon_collision_table(composition, Kthresh)
     
-    # Initialize particles
+    "Initialize particles"
     K = init_energy
     pz = sqrt(K^2 + 2K * mc2) / co.c
     p0 = SA[0.0, 1e-6 * pz, pz]  
@@ -77,7 +96,7 @@ function main(;n_init_particles=2000,
         ElectronState(x, p0)
     end
     
-    # Initialize particles with a log-uniform distribution
+    "Initialize particles with a log-uniform distribution"
     #λ, Emin, Emax = 7.3e6 * co.eV, 0.1e6 * co.eV, 50e6 * co.eV
     #sampleK() = Emin - λ * log(1 - rand() * (1 - exp(-(Emax - Emin) / λ)))
     #init_particles = map(1:n_init_particles) do _
@@ -86,29 +105,27 @@ function main(;n_init_particles=2000,
     #     ElectronState(SA[0.0, 0.0, 0.0], SA[0.0, 1e-6 * pz, pz])   # keep the small transverse part
     #end
 
+    " If initializing with some slow population, slow population reaches steady state fast, so initializing with slow electrons achieves nothing for performance. "
     K_slow = 10 * co.eV
     v_slow = co.c * sqrt(1 - (mc2 / (mc2 + K_slow))^2)    # ≈ 1.88e6 m/s
     slow1  = [SlowElectronState(SA[0.0, 0.0, 0.0], SA[0.0, 1e-6 * v_slow, v_slow]) for _ in 1:100]
 
-    # Construct populations
+    "Construct populations"
     slow_electrons = Population(maxp, SlowElectronState{Float64}[], lowcolls, 0.1*co.eV, 100 * co.eV)
     electrons = Population(maxp, init_particles, ecolls, Zero_cut)
     photons   = Population(maxp, PhotonState{Float64}[], γcolls, Kthresh)
     positrons = Population(maxp, PositronState{Float64}[], pcolls, Kthresh)
 
-    #population_index = Pair{Symbol, Any}[:electron => electrons,
-    #                                     :slow_electron => slow_electrons,
-    #                                     :photon => photons,
-    #                                     :positron => positrons]
-    #mpopl = MultiPopulation(population_index...)
-    #init!(mpopl)
 
+    "Pre slow population index"
     population_index = Pair{Symbol, Any}[:electron => electrons,
                                          :photon => photons,
                                          :positron => positrons]
     mpopl = MultiPopulation(population_index...)
     init!(mpopl)
 
+
+    "Define electric field and pushers. Positrons get a continuous loss function while electrons already has RBEB so they do not get ContinuumLoss."
     I = ((composition["N2"] * 82 + composition["O2"] * 95) * co.eV /
         (composition["N2"] + composition["O2"]))
     efield_value = efield
@@ -122,6 +139,7 @@ function main(;n_init_particles=2000,
     force = ElectromagneticField(efield, bfield)
     pusher = RK2Pusher(CombinedForcing(force, loss))
     
+    "Make callbacks if active." 
     counter = CollisionCounter()
     if !isnothing(zwall)
         callback1 = WallCallback{ElectronState{Float64}}(3, zwall)
@@ -268,7 +286,9 @@ function build_photon_collision_table(comp, args...; kw...)
     return collision_table_from_processes(processes, Photon, 0; kw...)
 end
 
-
+"""
+Calculates the spectrum for a population popl. Handles the weight to go from superparticle to particles and normalizes the distribution if active. 
+"""
 function spectrum(popl; bins = 120, Emin = 1, Emax = 1e8, n = 1,
                   zrange = (-Inf, Inf), norm_above = nothing)
     act = filter(l -> zrange[1] <= l.x[3] <= zrange[2],
@@ -296,11 +316,11 @@ Plot the spectrum of the electrons in `popl` (a `Population`, e.g. `res.electron
 RREA reference exp(-ε/7.3 MeV) when the curve is normalised above 1 MeV.
 """
 function plotspec(popl, slow = nothing; bins = 120, norm_above = 1e6, kw...)
-    # raw spectrum of the normal electrons (no normalisation yet)
+    "raw spectrum of the normal electrons (no normalisation yet)"
     E, f, edges = spectrum(popl; bins, kw...)
     dE = diff(edges)
 
-    # one normalisation constant, taken from the normal electrons only
+    "one normalisation constant, taken from the normal electrons only"
     scale = 1.0
     if !isnothing(norm_above)
         m = edges[1:end-1] .>= norm_above * (1 - 1e-9)
@@ -490,4 +510,3 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     Swarm.main()
 end
-

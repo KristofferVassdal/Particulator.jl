@@ -6,9 +6,9 @@ function run!(mpopl, pusher, tfinal, dt, callback; t0 = 0.0, output_dt=tfinal / 
     while t < tfinal
         advance!(mpopl, pusher, t + dt, callback)
         if has_slow(mpopl)
-            roulette_window!(get(mpopl, SlowElectron), 2co.eV, window_thresh)
-            ElectronStateToSlowElectronState!(mpopl)
-            SlowElectronStateToElectronState!(mpopl)
+            roulette_window!(get(mpopl, SlowElectron), 2co.eV, window_thresh) #Control the lowest slow electrons for simulation time. 
+            ElectronStateToSlowElectronState!(mpopl)                          #Control that all electrons have E>threshold
+            SlowElectronStateToElectronState!(mpopl)                          #Control that all slow electrons have E<threshold
         end
         droplow!(mpopl)
         t += dt

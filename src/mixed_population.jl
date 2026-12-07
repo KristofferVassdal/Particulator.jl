@@ -136,7 +136,10 @@ function droplow!(popl, mpopl, thres)
     repack!(popl)
 end
 
-
+"""
+    Makes electrons with energy lower than popl.energy_cut slow electrons. Done once per run! loop, but most are changed at run time, making this function somewhat 
+    unnecessary. 
+"""
 function ElectronStateToSlowElectronState!(mpopl)
     popl = get(mpopl, Electron)
     prt = popl.particles
@@ -148,6 +151,11 @@ function ElectronStateToSlowElectronState!(mpopl)
     end
 end
 
+
+"""
+    Makes slow electrons with energy higher than popl.energy_cut electrons. Done once per run! loop, but most are changed at run time, making this function somewhat 
+    unnecessary. 
+"""
 function SlowElectronStateToElectronState!(mpopl)
     popl = get(mpopl, SlowElectron)
     prt = popl.particles

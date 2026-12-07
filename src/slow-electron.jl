@@ -125,6 +125,10 @@ function collide(c::Excitation, p::SlowElectronState{T}, energy) where T
     StateChangeOutcome(SlowElectronState{T}(p.x, v1, p.w, p.t))
 end
 
+
+"""
+    Ionizing collisions for slow electrons now follow same scheme as fast. Close to 1keV ionizing events not isotropic. 
+"""
 function collide(c::Ionization, p::SlowElectronState{T}, energy) where T
     mc2 = co.electron_mc2
     E0 = energy
@@ -195,6 +199,9 @@ end
     add_new!(mpopl, outcome.state2)
 end
 
+"""
+    Converts electron state to slow electrons state. Used at runtime after collisions or acceleration. 
+"""
 to_slow(s::ElectronState{T}) where T =
     SlowElectronState{T}(s.x, s.p / (mass(s) * gamma(s)), s.w, s.t)
 

@@ -2,6 +2,8 @@
 ##  DATA INPUT AND PRE-PROCESSING
 ##
 """
+----OUTDATED/LEGACY----OUTDATED/LEGACY----
+
 Reads a collision database from a .json file and builds a collision
 table with cumulative cross sections scaled by the densities contained
 in the densities dict and evaluated at the grid eng. 
@@ -13,6 +15,8 @@ We use two parameters to control photo-ionization noise:
     * `photon_multiplier` is a factor that increases the probability of photo-emission
       and correspondingly reduces the number of photons emitted (when photon_multiplier = 1
       the expected number of emitted photons is the electron weight.      
+
+----OUTDATED ENDS HERE----OUTDATED ENDS HERE----
 """
 
 """
@@ -211,7 +215,9 @@ function parse_bolsigplus(fp)
 end
 
 
-
+"""
+    Legacy lxcat file loader. Can be used in place of parse_bolsigplos(), but has not been tested. 
+"""
 function load_lxcat(fnames, densities, energy;
                     photon_weight=1.0,
                     photon_multiplier=1.0)

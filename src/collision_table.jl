@@ -56,6 +56,10 @@ function rate(c::CollisionTable, j, pre)
     return w * c.rate[j, k] + (1 - w) * c.rate[j, k + 1]
 end
 
+
+"""
+Custom log-log interpolation for the lxcat collision table. 
+"""
 function loglog_interp(E, σ)
     mask = σ .> 0 .&& E .> 0
     Eₘ, σₘ = E[mask], σ[mask]
@@ -68,6 +72,14 @@ function loglog_interp(E, σ)
     end
 end
 
+
+"""
+    collision_table_from_lxcat(cross::Vector{Dict}, particle, Fdt, Emaximum, composition; safety=1.1)
+
+    Builds a log-log interpolated collision table from a parsed lxcat-file. Intended for slow electrons with the default datafile provided in /data, but applicable
+    to other lxcat datafiles parsed with parse_bolsigplus(). Requires the cross sections, particle type, maximum change of momentum in one time interval, 
+    upper bound for the table (handoff) and medium composition. 
+"""
 function collision_table_from_lxcat(cross::Vector{Dict}, particle, Fdt, Emaximum, composition; safety=1.1)
     proc = Vector(undef, length(cross))
     E = Vector(undef, length(cross))

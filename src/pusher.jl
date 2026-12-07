@@ -38,6 +38,10 @@ struct RK2Pusher{F}
     forcing::F
 end
 
+
+""" 
+    Advance a particle by a time step Δt. 
+"""
 function advance_particle(psh::RK2Pusher, y::ParticleState, Δt)
     (;forcing) = psh
 
@@ -63,6 +67,9 @@ function advance_particle(psh::RK2Pusher, y::ParticleState, Δt)
     return yf    
 end
 
+"""
+    Advances a slow electron by a time step Δt. Needs own to account for velocity field instead of momentum. 
+"""
 function advance_particle(psh::RK2Pusher, y::SlowElectronState, Δt)
     (;forcing) = psh
     m, c = co.electron_mass, co.c
@@ -89,7 +96,7 @@ end
 
 
 
-# A restricted pusher pushes only one type of particle.
+"A restricted pusher pushes only one type of particle."
 struct RestrictedPusher{T, P}
     pusher::P
 end
